@@ -16,6 +16,8 @@ The iPhone source target uses the same Tauri 2 / React / Rust application as Win
 
 Capture comes first, but the app never implies that it is recording before permission is granted. The home card offers two clear entry points, **Record meeting** and **Take notes**; the compact **Ask Buddy** control opens the existing source-aware meeting navigator. Saved meetings follow like an inbox. The recording surface separates state and elapsed time, the real microphone waveform, and thumb-sized pause/finish actions. The four-tab dock stays safe-area aware and gets out of the way of the keyboard.
 
+The first-run flow previews the capture surface without requesting microphone access. In the mobile Ask sheet, the active meeting is visible and changeable; opening a draft does not send anything.
+
 The visual direction translates the supplied iPhone reference into Buddy’s own brand: cool paper, an expressive violet orb, and a dark capture surface. [Rare UI](https://www.rareui.com/components/voicenote) informed the separation of signal and transport controls; [ObsidianUI](https://www.obsidianui.dev/components) informed pill controls and surface hierarchy; [Transitions.dev](https://transitions.dev/) informed small state changes rather than full-screen effects; [Design Spells](https://designspells.com/) informed the restrained orb and visual feedback. Implementation uses Buddy’s existing React, Motion and CSS; no external component code, fonts, trackers or runtime dependencies are introduced.
 
 ## First build on your Mac

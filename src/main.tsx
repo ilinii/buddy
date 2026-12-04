@@ -7,6 +7,7 @@ import './ui/modern.css';
 import './ui/experience.css';
 import './ui/window.css';
 import './ui/phone.css';
+import './ui/phone-product.css';
 import { App } from './ui/App';
 import { WindowChrome } from './ui/WindowChrome';
 

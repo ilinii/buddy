@@ -125,3 +125,24 @@ test('phone capture card respects consent and can return to a paused recording',
   await expect(studio).toHaveCount(0);
   await expect(page.getByRole('textbox',{name:'Meeting title',exact:true})).toHaveValue('Community planning');
 });
+
+test('phone Ask sheet changes meeting context without sending the question',async({page})=>{
+  await page.goto('/?demo=home');
+  await page.getByRole('button',{name:'Open meeting navigator',exact:true}).click();
+  const navigator=page.getByRole('dialog',{name:'Meeting navigator'});
+  const selected=await navigator.locator('.phone-context-row strong').innerText();
+  await navigator.getByRole('button',{name:'Change',exact:true}).click();
+  const choices=navigator.getByRole('group',{name:'Select a meeting'});
+  const alternate=choices.locator('button[aria-pressed=false]').first();
+  const title=await alternate.locator('span').evaluate(span=>span.firstChild?.textContent);
+  expect(title).toBeTruthy();expect(title).not.toBe(selected);
+  await alternate.click();
+  await expect(choices).toBeHidden();
+  await expect(navigator.locator('.phone-context-row strong')).toHaveText(title!);
+  await navigator.getByRole('textbox',{name:'Your question'}).fill('What did we decide?');
+  await navigator.getByRole('button',{name:'Continue in meeting'}).click();
+  await expect(page.getByRole('textbox',{name:'Meeting title',exact:true})).toHaveValue(title!);
+  await expect(page.getByRole('textbox',{name:'Ask Buddy',exact:true})).toHaveValue('What did we decide?');
+  await expect(page.locator('.chat-message')).toHaveCount(0);
+  await shot(page,'iphone-ask-review');
+});
