@@ -146,3 +146,12 @@ test('phone Ask sheet changes meeting context without sending the question',asyn
   await expect(page.locator('.chat-message')).toHaveCount(0);
   await shot(page,'iphone-ask-review');
 });
+
+test('phone onboarding preview stays readable on the violet welcome surface',async({page})=>{
+  await page.goto('/');
+  const welcome=page.getByRole('main',{name:'Welcome to Buddy'});
+  await expect(welcome.getByRole('heading',{name:'Stay with the conversation.'})).toHaveCSS('color','rgb(251, 248, 255)');
+  await expect(welcome.getByRole('heading',{name:'Q2 growth & priorities'})).toHaveCSS('color','rgb(247, 241, 255)');
+  await welcome.getByRole('button',{name:'Set up Buddy',exact:true}).click();
+  await expect(welcome.getByRole('heading',{name:'Your meetings. Your call.'})).toHaveCSS('color','rgb(251, 248, 255)');
+});
