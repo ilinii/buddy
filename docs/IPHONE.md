@@ -12,13 +12,15 @@ The iPhone source target uses the same Tauri 2 / React / Rust application as Win
 - The workspace directory is excluded from device backups and uses iOS protection until first unlock, allowing explicitly started capture to finish while locked. Notes, audio and retrieval cache remain in the app sandbox. Uninstalling removes that sandbox; no account sync is implemented.
 - Exports use the native share sheet, with temporary-file cleanup after dismissal and a 5 MB limit. The existing Keepsake icons are reused.
 
-## iPhone design direction: Keepsake
+## iPhone design direction: Air
 
-Capture comes first, but the app never implies that it is recording before permission is granted. The home card offers two clear entry points, **Record meeting** and **Take notes**; the compact **Ask Buddy** control opens the existing source-aware meeting navigator. Saved meetings follow like an inbox. The recording surface separates state and elapsed time, the real microphone waveform, and thumb-sized pause/finish actions. The four-tab dock stays safe-area aware and gets out of the way of the keyboard.
+The iPhone home is an open canvas instead of a hero card: a quiet ambient orb, a floating capture capsule, a glass search field and a separated navigation dock. The meeting list uses dividers instead of stacks of cards. The live recording surface uses the actual input waveform and an independent pause/finish capsule. The desktop viewport retains its existing layout.
 
-The first-run flow previews the capture surface without requesting microphone access. In the mobile Ask sheet, the active meeting is visible and changeable; opening a draft does not send anything.
+- [Rare UI Fluid Orb](https://www.rareui.com/components/fluidorb), [Gooey Nav](https://www.rareui.com/components/gooeynav) and [AI Prompt Box](https://www.rareui.com/components/promptbox): original Buddy implementations of the drifting orb, segmented dock and floating composer. Rare UI's Commons Clause code is not vendored into the AGPL repository.
+- [ObsidianUI GlassSearchBar](https://github.com/Atharvsinh-codez/ObsidianUI/blob/e3c063512313b6a1483068c1547b207950f32489/src/components/landing/glass-search-bar.tsx): adapted its glass shell and solid input core for searching real saved meetings. The [upstream MIT notice](licenses/ObsidianUI-MIT.txt) is included.
+- [Transitions.dev](https://transitions.dev/): use its panel reveal and sliding-tab patterns for a restrained glass-sheet entrance and dock selection. [Design Spells' ElevenLabs orb picker](https://designspells.com/spells/orb-picker-in-elevenlabs) and [bookmark sheet](https://designspells.com/spells/bookmark-sheet-transitions-in-x) informed the material and layering. No assets from those galleries are copied.
 
-The visual direction translates the supplied iPhone reference into Buddy’s own brand: cool paper, an expressive violet orb, and a dark capture surface. [Rare UI](https://www.rareui.com/components/voicenote) informed the separation of signal and transport controls; [ObsidianUI](https://www.obsidianui.dev/components) informed pill controls and surface hierarchy; [Transitions.dev](https://transitions.dev/) informed small state changes rather than full-screen effects; [Design Spells](https://designspells.com/) informed the restrained orb and visual feedback. Implementation uses Buddy’s existing React, Motion and CSS; no external component code, fonts, trackers or runtime dependencies are introduced.
+Ambient drift is decorative, stops with reduced motion, and never starts or represents a real capture. The actual microphone waveform only appears during recording. The visible meeting context in Ask Buddy can be changed before sending.
 
 ## First build on your Mac
 

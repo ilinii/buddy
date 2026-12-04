@@ -1,9 +1,10 @@
 import {HookSidebar} from './HookSidebar';
+import { GlassMeetingSearch } from './GlassMeetingSearch';
 import { useEffect, useRef, useState } from 'react';
 import { LiquidButton } from './animate-ui/liquid-button';
 import { Button } from './MotionButton';
 import { useMotionTokens } from './motion-system';
-import { ArrowRight, ArrowUpRight, Clock3, FilePenLine, Headphones, Mic, Search, ShieldCheck } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Clock3, FilePenLine, Headphones, Mic, ShieldCheck } from 'lucide-react';
 import type { Meeting } from '../meeting/model';
 import { Empty, MatrixCube } from './components';
 interface LibraryProps {
@@ -40,14 +41,17 @@ export function Library({capability,meetings,search,activeMeeting,reduceMotion,o
         <div className="library-title-copy"><span className="phone-kicker">YOUR WORKSPACE</span><h1>Meetings</h1></div>
       </div>
       <div className="capture-toolbar">
-        <div className="phone-capture-art" aria-hidden="true"><span className="phone-orbit phone-orbit-outer"/><span className="phone-orbit phone-orbit-inner"/><span className="phone-capture-orb"><Mic size={27} strokeWidth={1.5}/></span></div>
-        <div className="phone-capture-copy"><span><span className="phone-ready-dot"/>{activeMeeting ? 'SESSION IN PROGRESS' : 'QUICK CAPTURE'}</span><p>{activeMeeting ? 'Pick up where you left off.' : 'Stay in the conversation.'}</p></div>
+        <div className="phone-capture-art" aria-hidden="true">
+          <span className="phone-capture-orb"><span className="phone-orb-light"/></span>
+          <span className="phone-orb-shadow"/>
+        </div>
+        <div className="phone-capture-copy"><span><span className="phone-ready-dot"/>{activeMeeting ? 'SESSION IN PROGRESS' : 'READY WHEN YOU ARE'}</span><p>{activeMeeting ? 'Pick up where you left off.' : 'Be in the room.'}</p><small>{activeMeeting ? 'Your session is one tap away.' : 'Buddy keeps the conversation in reach.'}</small></div>
         <div className="library-capture-actions"><LiquidButton className="liquid-record" disabled={!!activeMeeting} onClick={()=>onNew('microphone')}><Mic size={16}/>Record meeting</LiquidButton><button className="button secondary" disabled={!!activeMeeting} onClick={()=>onNew('manual')}><FilePenLine size={16}/>Take notes</button></div><span className="capture-capability"><Headphones className="phone-capability-icon" size={12} aria-hidden="true"/>{capability??'Microphone audio only · Transcription not installed'}</span></div>
     </header>
     {activeMeeting&&<button className="active-capture-strip" onClick={()=>onOpen(activeMeeting)}><span className={activeMeeting.status==='live'?'recording-dot':'status-dot'}/><span>{activeMeeting.status==='paused'?'Paused':activeMeeting.mode==='demo'?'Demo replay':'Recording audio'}<strong>{activeMeeting.title}</strong></span><span>Return to meeting<ArrowRight size={14}/></span></button>}
     <section className="meeting-collection" aria-label="Saved meetings">
       <div className="phone-history-heading"><h2>Recent meetings</h2><span>{meetings.length} saved</span></div>
-      <div className="collection-tools"><div className="meeting-filters" aria-label="Meeting filters"><button aria-pressed={filter==='all'} onClick={()=>setFilter('all')}>All meetings</button><button aria-pressed={filter==='actions'} onClick={()=>setFilter('actions')}>With open actions</button></div><span className="collection-total">{meetings.length} saved</span><div className="conversation-search"><Search size={15}/><label className="sr-only" htmlFor="meeting-search">Search meetings</label><input id="meeting-search" placeholder="Search meetings" value={search} onChange={event=>onSearch(event.target.value)}/></div></div>
+      <div className="collection-tools"><div className="meeting-filters" aria-label="Meeting filters"><button aria-pressed={filter==='all'} onClick={()=>setFilter('all')}>All meetings</button><button aria-pressed={filter==='actions'} onClick={()=>setFilter('actions')}>With open actions</button></div><span className="collection-total">{meetings.length} saved</span><GlassMeetingSearch value={search} onChange={onSearch}/></div>
         <div className="indexed-meetings"><div className="meeting-groups">{groups.map(group=><section className="meeting-month-group" key={group.id} data-month={group.id} ref={node=>{if(node)groupRefs.current.set(group.id,node);else groupRefs.current.delete(group.id);}}><h2>{group.label}</h2><div className="meeting-list">{group.meetings.map(meeting=>{const actions=meeting.events.filter(event=>event.type==='action_item'&&!event.done).length;const decisions=meeting.events.filter(event=>event.type==='decision').length;return <Button hoverScale={1} tapScale={scale.choice} className="meeting-row glass-meeting" key={meeting.id} onClick={()=>onOpen(meeting)} aria-label={`Open ${meeting.title}`}>
           <span className="glass-meeting-meta"><span>{new Date(meeting.date).toLocaleDateString('en-GB',{day:'numeric',month:'long'})}</span>{meeting.mode==='demo'&&<span className="inline-demo">Demo</span>}</span>
           <span className="meeting-info"><strong>{meeting.title}</strong><span className="meeting-excerpt">{preview(meeting)}</span></span>

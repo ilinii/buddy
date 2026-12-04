@@ -17,10 +17,10 @@ export function Welcome({quiet,onQuiet,onComplete}:{quiet:boolean;onQuiet(value:
     <header className="welcome-header" data-tauri-drag-region><Logo/><span>MEETING SPACE, MADE PERSONAL</span><button className="welcome-motion" onClick={()=>onQuiet(!quiet)} aria-label={quiet?'Resume ambient animation':'Pause ambient animation'}>{quiet?<Play size={14}/>:<Pause size={14}/>}<span>{quiet?'Motion off':'Motion on'}</span></button></header>
     <div className="welcome-composition" data-welcome-step={step}>
       <div className="phone-welcome-vignette" aria-hidden="true">
-        <span className="phone-welcome-ring ring-one"/><span className="phone-welcome-ring ring-two"/>
-        <div className="phone-welcome-orb"><AudioWave preview quiet={quiet||reduced}/></div>
-        <span className="phone-welcome-pin"><Mic size={17} strokeWidth={1.6}/></span>
-        <span className="phone-welcome-pin secondary"><FileText size={16} strokeWidth={1.6}/></span>
+        <span className="phone-welcome-halo"/>
+        <div className="phone-welcome-orb"><span className="phone-orb-light"/><AudioWave preview quiet={quiet||reduced}/></div>
+        <span className="phone-welcome-pin"><Mic size={15} strokeWidth={1.6}/> Capture</span>
+        <span className="phone-welcome-pin secondary"><FileText size={15} strokeWidth={1.6}/> Recall</span>
       </div>
       <section className="welcome-intro" aria-label="Getting started">
         <div className="welcome-step"><span className={step===0?'active':''}>01</span><span className="welcome-step-line"/><span className={step===1?'active':''}>02</span><span>{step===0?'A better place for meetings':'A workspace that’s yours'}</span></div>

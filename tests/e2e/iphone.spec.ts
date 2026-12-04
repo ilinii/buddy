@@ -147,11 +147,27 @@ test('phone Ask sheet changes meeting context without sending the question',asyn
   await shot(page,'iphone-ask-review');
 });
 
-test('phone onboarding preview stays readable on the violet welcome surface',async({page})=>{
+test('phone onboarding preview stays readable on the open glass welcome surface',async({page})=>{
   await page.goto('/');
   const welcome=page.getByRole('main',{name:'Welcome to Buddy'});
-  await expect(welcome.getByRole('heading',{name:'Stay with the conversation.'})).toHaveCSS('color','rgb(251, 248, 255)');
-  await expect(welcome.getByRole('heading',{name:'Q2 growth & priorities'})).toHaveCSS('color','rgb(247, 241, 255)');
+  await expect(welcome.getByRole('heading',{name:'Stay with the conversation.'})).toHaveCSS('color','rgb(21, 24, 29)');
+  await expect(welcome.getByRole('heading',{name:'Q2 growth & priorities'})).toHaveCSS('color','rgb(21, 24, 29)');
   await welcome.getByRole('button',{name:'Set up Buddy',exact:true}).click();
-  await expect(welcome.getByRole('heading',{name:'Your meetings. Your call.'})).toHaveCSS('color','rgb(251, 248, 255)');
+  await expect(welcome.getByRole('heading',{name:'Your meetings. Your call.'})).toHaveCSS('color','rgb(21, 24, 29)');
+});
+
+
+test('glass search filters real saved meetings and orb honors reduced motion',async({page})=>{
+  await page.goto('/?demo=home');
+  const drift=page.locator('.phone-capture-orb .phone-orb-light');
+  await expect(drift).toHaveCSS('animation-name','buddy-air-drift');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(drift).toHaveCSS('animation-name','none');
+  const search=page.getByRole('textbox',{name:'Search meetings',exact:true});
+  await expect(search).toBeVisible();
+  await search.fill('a phrase that is not in this workspace');
+  await expect(page.getByRole('heading',{name:'No matching meetings'})).toBeVisible();
+  await search.fill('growth');
+  await expect(page.getByRole('button',{name:'Open Q2 growth & priorities',exact:true})).toBeVisible();
+  await fits(page);
 });
