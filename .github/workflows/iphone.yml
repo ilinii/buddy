@@ -1,5 +1,23 @@
 name: iPhone SDK check
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/iphone.yml'
+      - 'scripts/ios.mjs'
+      - 'src-tauri/**'
+      - 'src/ui/phone*.css'
+      - 'src/ui/Welcome.tsx'
+      - 'src/ui/MeetingNavigator.tsx'
+      - 'src/ui/Assistant.tsx'
+      - 'src/ui/App.tsx'
+      - 'src/main.tsx'
+      - 'src/ui/PhoneNavigation.tsx'
+      - 'src/ui/Library.tsx'
+      - 'src/ui/RecordingStage.tsx'
+      - 'tests/e2e/iphone.spec.ts'
+permissions:
+  contents: read
 jobs:
   simulator-source-check:
     runs-on: macos-15

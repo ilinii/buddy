@@ -15,7 +15,7 @@ export function RecordingStage({meeting,level,busy,quiet,onPause,onFinish,onTran
   const systemOnly=meeting.recording?.sources?.length===1&&meeting.recording.sources[0]==='system';
   const sourceLabel=systemOnly?'computer audio':meeting.recording?.sources?.includes('system')?'microphone + computer':'microphone';
   const status=phase==='finalizing'?'Transcribing remaining audio':paused?'Paused':demo?'Demo replay':'Recording';
-  return <section className={`recording-stage ${paused?'is-paused':''}`} aria-label={demo?'Demo replay studio':systemOnly?'Computer audio recording studio':'Microphone recording studio'}>
+  return <section className={`recording-stage ${paused?'is-paused':''} ${demo?'demo-recording-stage':''}`} aria-label={demo?'Demo replay studio':systemOnly?'Computer audio recording studio':'Microphone recording studio'}>
     <div className="recording-strip">
       <span className="recording-state" role="status"><span className={paused?'paused-dot':'recording-dot'}/><TextEffect as="span" per="word" preset="blur">{status}</TextEffect></span>
       <span className="recording-time" aria-label={`Elapsed ${timestamp(meeting.duration)}`}>{timestamp(meeting.duration)}</span>
