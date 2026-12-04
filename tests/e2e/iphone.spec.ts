@@ -58,6 +58,7 @@ test('iPhone IPC permission, microphone-only recording and foreground reconcilia
   expect(await page.evaluate(()=>window.engineMock.lastStart)).toMatchObject({microphone:true,systemAudio:false});
   await page.evaluate(()=>window.engineMock.push('The next review is on Friday.',8));
   await expect(studio.locator('.live-excerpt-text')).toContainText('Friday');
+  await fits(page);
   await shot(page,'iphone-recording');
   // Simulate a missed webview event while the native journal advances.
   await page.evaluate(()=>{const s=window.engineMock.session!;s.duration=14;s.segments.push({id:crypto.randomUUID(),start:9,end:14,text:'Saved while the webview was suspended.',channel:'microphone',final:true});window.dispatchEvent(new PageTransitionEvent('pageshow'));});
@@ -97,4 +98,30 @@ test('phone launcher stays above the simulated software keyboard',async({page})=
   await page.evaluate(()=>{const viewport=window.visualViewport!;Object.defineProperty(viewport,'height',{value:440,configurable:true});viewport.dispatchEvent(new Event('resize'));});
   await expect(page.locator('html')).toHaveAttribute('data-keyboard','true');await expect(nav(page)).toBeHidden();
   await expect.poll(async()=>{const input=await page.locator('.navigator-composer').boundingBox();return input!.y+input!.height;}).toBeLessThanOrEqual(440);
+});
+
+test('phone capture card respects consent and can return to a paused recording',async({page})=>{
+  await nativeTransport(page);
+  await page.addInitScript(()=>{window.engineMock.platform='ios';window.engineMock.installed=true;});
+  await page.goto('/?demo=home');
+  await expect(page.getByRole('heading',{name:'Recent meetings'})).toBeVisible();
+  await page.getByRole('button',{name:'Record meeting',exact:true}).click();
+  const dialog=page.getByRole('dialog',{name:'New meeting'});
+  const start=dialog.getByRole('button',{name:'Start recording',exact:true});
+  await expect(start).toBeDisabled();
+  await dialog.getByLabel('Meeting title').fill('Community planning');
+  await dialog.getByRole('checkbox',{name:/I have informed participants/}).check();
+  await start.click();
+  const studio=page.getByRole('region',{name:'Microphone recording studio'});
+  await expect(studio).toBeVisible();
+  await expect(studio.locator('.recording-signal-wrap')).toBeVisible();
+  await studio.getByRole('button',{name:'Pause meeting'}).click();
+  await expect(studio.getByRole('status').first()).toContainText('Paused');
+  await nav(page).getByRole('button',{name:'Meetings',exact:true}).click();
+  await expect(page.getByRole('button',{name:'Record meeting',exact:true})).toBeDisabled();
+  await page.getByRole('button',{name:/Paused.*Community planning.*Return to meeting/}).click();
+  await studio.getByRole('button',{name:'Resume meeting'}).click();
+  await studio.getByRole('button',{name:'Finish',exact:true}).click();
+  await expect(studio).toHaveCount(0);
+  await expect(page.getByRole('textbox',{name:'Meeting title',exact:true})).toHaveValue('Community planning');
 });

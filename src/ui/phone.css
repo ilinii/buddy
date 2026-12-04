@@ -125,3 +125,88 @@
   .capture-toolbar .library-capture-actions>button { font-size:12px; gap:6px; }
   .phone-navigation { margin-left:10px; margin-right:10px; }
 }
+
+/* Keepsake for iPhone: a capture-first surface, then an understated inbox.
+   The orb is decorative and never implies that the microphone is active. */
+.phone-ask,.phone-kicker,.phone-capture-art,.phone-capture-copy,
+.phone-capability-icon,.phone-history-heading { display:none; }
+
+@media (max-width:760px), (max-width:980px) and (pointer:coarse) {
+  .app-shell,.welcome-entry {
+    --phone-paper:#f6f7fb; --phone-card:#fff; --phone-ink:#191a25;
+    --phone-muted:#555b71; --phone-border:#e1e4ee; --phone-accent:#493db0;
+    --phone-nav-bg:#ffffffed; --phone-selected:#ece9ff;
+  }
+  html:root[data-theme=dark] :is(.app-shell,.welcome-entry) {
+    --phone-paper:#151520; --phone-card:#20202e; --phone-ink:#f3f1fc;
+    --phone-muted:#bab9d0; --phone-border:#35354a; --phone-accent:#cec4ff;
+    --phone-nav-bg:#232333f2; --phone-selected:#373154;
+  }
+  html:root body .app-shell { background:var(--phone-paper); }
+  .app-shell .topbar { min-height:calc(52px + env(safe-area-inset-top)); }
+  .app-shell .topbar .topbar-wordmark { color:var(--phone-ink); font-size:22px; font-weight:690; letter-spacing:-.08em; }
+  .app-shell .topbar .topbar-wordmark>span { color:var(--phone-accent); }
+  .matrix-home.workspace-home { max-width:650px; padding-inline:max(20px,env(safe-area-inset-left)) max(20px,env(safe-area-inset-right)); }
+  .matrix-home .meeting-library-heading { flex-direction:column; align-items:stretch; padding:7px 0 24px; gap:17px; }
+  .matrix-home .library-title-group { align-items:flex-end; gap:8px; }
+  .matrix-home .meeting-library-heading h1 { font-size:clamp(34px,10vw,49px); font-weight:630; line-height:1.04; letter-spacing:-.072em; color:var(--phone-ink); }
+  .phone-kicker { display:block; font-size:9px; font-weight:700; letter-spacing:.18em; color:var(--phone-muted); margin-bottom:7px; }
+  .desktop-capture-presence { display:none; }
+  .library-title-group .capture-presence { width:auto; height:auto; flex:none; }
+  .phone-ask { display:inline-flex; align-items:center; justify-content:center; min-height:44px; gap:6px; border-radius:999px; padding:6px 9px 6px 7px; font-size:11px; font-weight:660; color:var(--phone-ink); border:1px solid var(--phone-border); background:var(--phone-card); }
+  .phone-ask-orb { width:21px; height:21px; flex:none; border-radius:50%; background:radial-gradient(circle at 30% 20%,#fff 4%,#e0cfff 29%,#8b7ef6 56%,#5544ba 100%); box-shadow:inset -2px -3px 6px #43349b38; }
+  .matrix-home .capture-toolbar { position:relative; isolation:isolate; display:grid; border-radius:26px; border:1px solid #3c365c; background:#211e33; color:#f7f5ff; padding:21px 16px 15px; gap:13px; overflow:hidden; box-shadow:0 12px 30px -20px #332879a8,inset 0 1px #ffffff18; }
+  .phone-capture-art { display:block; position:absolute; pointer-events:none; inset:0; z-index:-1; background:radial-gradient(ellipse at 86% 0%,#6b56c97d 0%,transparent 60%), radial-gradient(ellipse at 110% 100%,#4537707a, transparent 56%),#211e33; }
+  .phone-orbit { position:absolute; display:block; width:176px; height:69px; right:-31px; top:15px; border-radius:50%; border:1px solid #c1a8ff63; transform:rotate(-26deg); }
+  .phone-orbit-inner { width:131px; height:55px; right:-8px; top:21px; border-color:#f0d7ff70; transform:rotate(26deg); }
+  .phone-capture-orb { display:grid; place-items:center; position:absolute; right:22px; top:16px; width:66px; height:66px; border-radius:50%; color:#211957; background:radial-gradient(circle at 33% 23%,#fff5ff,#dbc7ff 28%,#a28afa 58%,#5f4abf 78%,#3b2b79); box-shadow:inset 0 0 2px #fff,0 6px 26px #a884ff68; }
+  .phone-capture-copy { display:grid; gap:8px; min-height:0; padding-right:86px; }
+  .phone-capture-copy>span { display:flex; align-items:center; gap:6px; color:#e4d9ff; font-size:9px; letter-spacing:.13em; font-weight:690; }
+  .phone-ready-dot { width:6px; height:6px; border-radius:50%; background:#c9b8ff; }
+  .app-shell .matrix-home .phone-capture-copy>p { font-size:clamp(21px,5.7vw,29px); color:#fff; font-weight:570; line-height:1.03; letter-spacing:-.05em; max-width:12ch; }
+  .matrix-home .capture-toolbar .library-capture-actions { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:8px; width:100%; align-items:stretch; }
+  .matrix-home .capture-toolbar .library-capture-actions>button { width:100%; min-width:0; justify-content:center; line-height:1.22; border-radius:13px; font-weight:660; padding:8px; }
+  html .app-shell .matrix-home .capture-toolbar .library-capture-actions>button.liquid-record { --liquid-button-background-color:#eee8ff; background:#eee8ff; border:1px solid #f5efff; color:#211a43; box-shadow:none; }
+  html .app-shell .matrix-home .capture-toolbar .library-capture-actions>button.secondary { background:#ffffff0b; border:1px solid #c9b9ff6b; color:#f3edff; box-shadow:none; }
+  .matrix-home .capture-toolbar .library-capture-actions>button:disabled { opacity:.58; }
+  .matrix-home .capture-toolbar .capture-capability { display:flex; align-items:center; gap:6px; color:#ddd6ed; font-size:10px; text-align:left; padding-left:1px; }
+  .phone-capability-icon { display:block; flex:none; }
+  .phone-history-heading { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:9px; }
+  .phone-history-heading>h2 { margin:0; font-size:21px; font-weight:650; letter-spacing:-.6px; color:var(--phone-ink); }
+  .phone-history-heading>span { font-size:11px; color:var(--phone-muted); }
+  .matrix-home .collection-tools { gap:7px; margin:0 0 13px; }
+  .matrix-home .collection-total { display:none; }
+  html .app-shell .matrix-home .conversation-search { min-height:45px; background:var(--phone-card); border-color:var(--phone-border); border-radius:13px; }
+  .matrix-home .meeting-filters button { color:var(--phone-muted); }
+  html .app-shell .matrix-home .meeting-filters button[aria-pressed=true] { color:var(--phone-accent); background:var(--phone-selected); }
+  .matrix-home .meeting-month-group>h2 { color:var(--phone-muted); }
+  html:root .app-shell .matrix-home .meeting-row.glass-meeting { background:var(--phone-card); border-color:var(--phone-border); border-radius:17px; padding:15px; box-shadow:0 4px 16px -16px #2226; }
+  html:root .app-shell .phone-navigation { border-color:var(--phone-border); background:var(--phone-nav-bg); border-radius:22px; }
+  html:root .app-shell .phone-nav-selection { background:var(--phone-selected); border-radius:16px; }
+  .app-shell .phone-navigation button { color:var(--phone-muted); min-height:48px; }
+  html:root .app-shell .phone-navigation button[aria-current=page] { color:var(--phone-accent); font-weight:670; }
+
+  .app-shell .recording-stage:not(.demo-recording-stage) { width:calc(100% - 32px); margin:0 auto 13px; padding:14px; color:var(--phone-ink); border-color:var(--phone-border); background:var(--phone-card); border-radius:20px; box-shadow:none; }
+  html:root .app-shell .recording-stage:not(.demo-recording-stage) .recording-strip { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"status timer" "wave wave" "controls controls"; align-items:center; gap:12px; border:0; background:none; color:var(--phone-ink); }
+  .app-shell .recording-stage:not(.demo-recording-stage) .recording-state { grid-area:status; min-width:0; white-space:normal; font-size:13px; }
+  .app-shell .recording-stage:not(.demo-recording-stage) .recording-time { grid-area:timer; justify-self:end; color:var(--phone-ink); font:620 23px/1 'Geist Variable',sans-serif; font-variant-numeric:tabular-nums; }
+  .app-shell .recording-stage:not(.demo-recording-stage) .recording-signal-wrap { display:block; grid-area:wave; width:100%; min-width:0; height:44px; border-radius:12px; padding:3px 7px; background:var(--phone-selected); }
+  .app-shell .recording-stage:not(.demo-recording-stage) .recording-signal { width:100%; height:100%; color:var(--phone-accent); }
+  .app-shell .recording-stage:not(.demo-recording-stage) .recording-controls { grid-area:controls; display:flex; gap:8px; margin:0; }
+  .app-shell .recording-stage:not(.demo-recording-stage) .recording-controls>button { flex:1; min-height:44px; justify-content:center; border-radius:12px; }
+  .app-shell .recording-stage:not(.demo-recording-stage) .recording-pause .buddy-liquid-label { gap:7px; }
+  .app-shell .recording-stage:not(.demo-recording-stage) .recording-pause .sr-only { position:static; width:auto; height:auto; padding:0; margin:0; clip:auto; overflow:visible; white-space:normal; }
+  .app-shell .recording-stage:not(.demo-recording-stage) .recording-caption { height:auto; color:var(--phone-muted); font-size:10px; line-height:1.4; }
+  .app-shell .notes-canvas .meeting-title,.app-shell .meeting-title { color:var(--phone-ink); }
+  .app-shell .modal { border-radius:23px; }
+  .app-shell .modal>header h2 { font-weight:650; }
+  .welcome-entry .welcome-step { color:#bdb2e9; }
+  .welcome-entry .welcome-product { box-shadow:0 12px 45px -18px #8276ed69; }
+}
+@media (max-width:350px) {
+  .matrix-home .phone-capture-copy { padding-right:72px; }
+  .phone-capture-orb { width:56px; height:56px; right:16px; }
+}
+@media (max-width:980px) and (pointer:coarse) and (orientation:landscape) {
+  .matrix-home .meeting-library-heading { padding-top:2px; }
+}

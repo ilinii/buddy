@@ -12,6 +12,12 @@ The iPhone source target uses the same Tauri 2 / React / Rust application as Win
 - The workspace directory is excluded from device backups and uses iOS protection until first unlock, allowing explicitly started capture to finish while locked. Notes, audio and retrieval cache remain in the app sandbox. Uninstalling removes that sandbox; no account sync is implemented.
 - Exports use the native share sheet, with temporary-file cleanup after dismissal and a 5 MB limit. The existing Keepsake icons are reused.
 
+## iPhone design direction: Keepsake
+
+Capture comes first, but the app never implies that it is recording before permission is granted. The home card offers two clear entry points, **Record meeting** and **Take notes**; the compact **Ask Buddy** control opens the existing source-aware meeting navigator. Saved meetings follow like an inbox. The recording surface separates state and elapsed time, the real microphone waveform, and thumb-sized pause/finish actions. The four-tab dock stays safe-area aware and gets out of the way of the keyboard.
+
+The visual direction translates the supplied iPhone reference into Buddy’s own brand: cool paper, an expressive violet orb, and a dark capture surface. [Rare UI](https://www.rareui.com/components/voicenote) informed the separation of signal and transport controls; [ObsidianUI](https://www.obsidianui.dev/components) informed pill controls and surface hierarchy; [Transitions.dev](https://transitions.dev/) informed small state changes rather than full-screen effects; [Design Spells](https://designspells.com/) informed the restrained orb and visual feedback. Implementation uses Buddy’s existing React, Motion and CSS; no external component code, fonts, trackers or runtime dependencies are introduced.
+
 ## First build on your Mac
 
 Prerequisites: Xcode with an iOS platform/Simulator installed, Node 24, Rust stable 1.90+, CMake and libclang. If Xcode requests first-launch components or a license, complete those in Xcode. Install CocoaPods if the Tauri initializer requests it. These are developer build prerequisites; end users will not install these tools.
@@ -37,7 +43,7 @@ npm run build
 npm run ios:check
 ```
 
-The check sets the simulator sysroot for speech bindings/CMake. Set `LIBCLANG_PATH` to your installed LLVM library directory if bindgen cannot find libclang. `npm run ios:build` delegates to Tauri's iOS build after initialization; use its target/signing options for the intended build. The manual `iPhone SDK check` GitHub workflow provides the same source check on an Apple runner; it has not been dispatched or verified here.
+The check sets the simulator sysroot for speech bindings/CMake. Set `LIBCLANG_PATH` to your installed LLVM library directory if bindgen cannot find libclang. `npm run ios:build` delegates to Tauri's iOS build after initialization; use its target/signing options for the intended build. The `iPhone SDK check` GitHub workflow provides the same source check on an Apple runner. It runs on pull requests affecting the iPhone UI or its native code and can also be started manually. A passing source check does not launch a simulator or produce an installable build.
 
 ## Current boundaries and acceptance checks
 
