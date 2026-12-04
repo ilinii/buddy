@@ -16,12 +16,6 @@ export function Welcome({quiet,onQuiet,onComplete}:{quiet:boolean;onQuiet(value:
     <Suspense fallback={null}><GlyphBackground className="welcome-glyph" glowColor="#454545" shapeColor="#666666" fontSize={12} interactive={false}/></Suspense>
     <header className="welcome-header" data-tauri-drag-region><Logo/><span>MEETING SPACE, MADE PERSONAL</span><button className="welcome-motion" onClick={()=>onQuiet(!quiet)} aria-label={quiet?'Resume ambient animation':'Pause ambient animation'}>{quiet?<Play size={14}/>:<Pause size={14}/>}<span>{quiet?'Motion off':'Motion on'}</span></button></header>
     <div className="welcome-composition" data-welcome-step={step}>
-      <div className="phone-welcome-vignette" aria-hidden="true">
-        <span className="phone-welcome-halo"/>
-        <div className="phone-welcome-orb"><span className="phone-orb-light"/><AudioWave preview quiet={quiet||reduced}/></div>
-        <span className="phone-welcome-pin"><Mic size={15} strokeWidth={1.6}/> Capture</span>
-        <span className="phone-welcome-pin secondary"><FileText size={15} strokeWidth={1.6}/> Recall</span>
-      </div>
       <section className="welcome-intro" aria-label="Getting started">
         <div className="welcome-step"><span className={step===0?'active':''}>01</span><span className="welcome-step-line"/><span className={step===1?'active':''}>02</span><span>{step===0?'A better place for meetings':'A workspace that’s yours'}</span></div>
         <AnimatePresence mode="wait" initial={false}><motion.div key={step} className="welcome-copy" onAnimationComplete={()=>heading.current?.focus({preventScroll:true})} initial={{opacity:0,filter:blur.panel,y:reduced?0:12}} animate={{opacity:1,filter:'blur(0px)',y:0,transition:transition.panelIn}} exit={{opacity:0,filter:blur.panel,y:reduced?0:-8,transition:transition.panelOut}}>

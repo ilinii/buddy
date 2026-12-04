@@ -157,12 +157,13 @@ test('phone onboarding preview stays readable on the open glass welcome surface'
 });
 
 
-test('glass search filters real saved meetings and orb honors reduced motion',async({page})=>{
+test('glass search filters saved meetings while quick capture and the dock remain separate',async({page})=>{
   await page.goto('/?demo=home');
-  const drift=page.locator('.phone-capture-orb .phone-orb-light');
-  await expect(drift).toHaveCSS('animation-name','buddy-air-drift');
-  await page.emulateMedia({reducedMotion:'reduce'});
-  await expect(drift).toHaveCSS('animation-name','none');
+  await expect(page.locator('.phone-capture-art')).toHaveCount(0);
+  const capture=page.getByRole('button',{name:'Record meeting',exact:true});
+  await expect(capture).toBeVisible();
+  expect((await capture.boundingBox())!.y).toBeLessThan((await nav(page).boundingBox())!.y);
+  expect((await capture.boundingBox())!.y).toBeGreaterThan(650);
   const search=page.getByRole('textbox',{name:'Search meetings',exact:true});
   await expect(search).toBeVisible();
   await search.fill('a phrase that is not in this workspace');
