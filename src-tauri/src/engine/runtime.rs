@@ -4,6 +4,7 @@ use super::{
     deepgram::{self, LiveStream},
     dsp::{rms, Normalizer, RATE},
     groq::GroqBackend,
+    retained_wav,
     types::*,
 };
 use std::{
@@ -651,6 +652,16 @@ fn run(
                 Err(mpsc::RecvTimeoutError::Disconnected) => break,
             }
             if checkpoint.elapsed() >= Duration::from_secs(5) {
+                for (source, track) in &mut tracks {
+                    if let Some(writer) = &mut track.writer {
+                        if let Err(e) = writer.flush() {
+                            return Err(format!(
+                                "Could not checkpoint {} audio: {e}",
+                                source.label()
+                            ));
+                        }
+                    }
+                }
                 journal.emit("state", None, None);
                 checkpoint = Instant::now();
             }
@@ -748,14 +759,30 @@ pub fn read_session(path: &std::path::Path) -> Option<SessionSnapshot> {
     }
     Some(session)
 }
-pub fn recover(base: &std::path::Path) -> Vec<SessionSnapshot> {
+pub fn recover(base: &std::path::Path, active_id: Option<&str>) -> Vec<SessionSnapshot> {
     session_paths(base)
         .into_iter()
         .take(100)
         .filter_map(|path| {
             let mut s = read_session(&path)?;
-            if ["live", "paused", "starting", "finalizing"].contains(&s.status.as_str()) {
+            if active_id == Some(s.session_id.as_str()) {
+                return None;
+            }
+            if ["live", "paused", "starting", "finalizing", "interrupted"]
+                .contains(&s.status.as_str())
+            {
                 s.status = "interrupted".into();
+                if s.retained_audio {
+                    let errors = retained_wav::recover(path.parent()?, RATE as u32);
+                    // Preserve audio recovery errors even when the session already
+                    // has a full warning list.
+                    for error in errors {
+                        if !s.warnings.contains(&error) {
+                            s.warnings.truncate(31);
+                            s.warnings.insert(0, error);
+                        }
+                    }
+                }
             }
             Some(s)
         })
@@ -923,7 +950,7 @@ mod lifecycle_tests {
         }
         assert!(session.done.load(Ordering::Acquire));
         assert_eq!(session.snapshot.lock().unwrap().status, "interrupted");
-        let recovered = recover(&base);
+        let recovered = recover(&base, None);
         assert_eq!(recovered.len(), 1);
         assert_eq!(recovered[0].status, "interrupted");
         assert!(recovered[0].segments.is_empty());
@@ -972,13 +999,53 @@ mod lifecycle_tests {
         assert!(!journal.path.exists());
         journal.emit("segment", None, Some(segment.clone()));
         journal.emit("segment", None, Some(segment));
-        let recovered = recover(&base);
+        let recovered = recover(&base, None);
         assert_eq!(recovered[0].segments.len(), 1);
         assert!(!fs::read_to_string(&journal.path)
             .unwrap()
             .contains("Unsaved provisional"));
         assert_eq!(recovered[0].segments[0].channel, Channel::System);
         assert_eq!(recovered[0].status, "interrupted");
+        cleanup(&base);
+    }
+    #[test]
+    fn recovery_only_repairs_interrupted_retained_audio_not_live_or_opted_out() {
+        let base = temporary();
+        let mut session = snapshot();
+        let dir = base.join("sessions").join(&session.session_id);
+        fs::create_dir_all(&dir).unwrap();
+        let journal = dir.join("session.json");
+        let audio = dir.join("microphone.wav");
+        let mut writer = hound::WavWriter::create(
+            &audio,
+            hound::WavSpec {
+                channels: 1,
+                sample_rate: RATE as u32,
+                bits_per_sample: 16,
+                sample_format: hound::SampleFormat::Int,
+            },
+        )
+        .unwrap();
+        writer.write_sample(2345i16).unwrap();
+        writer.finalize().unwrap();
+        let complete = fs::read(&audio).unwrap();
+        let mut stale = complete.clone();
+        stale[40..44].fill(0);
+        fs::write(&audio, &stale).unwrap();
+        fs::write(&journal, serde_json::to_vec(&session).unwrap()).unwrap();
+        assert_eq!(recover(&base, None)[0].status, "interrupted");
+        assert_eq!(fs::read(&audio).unwrap(), stale);
+
+        session.retained_audio = true;
+        let saved_journal = serde_json::to_vec(&session).unwrap();
+        fs::write(&journal, &saved_journal).unwrap();
+        assert!(recover(&base, Some(&session.session_id)).is_empty());
+        assert_eq!(fs::read(&audio).unwrap(), stale);
+        let recovered = recover(&base, None);
+        assert_eq!(recovered[0].status, "interrupted");
+        assert_eq!(recovered[0].meeting_id, session.meeting_id);
+        assert_eq!(fs::read(&audio).unwrap(), complete);
+        assert_eq!(fs::read(&journal).unwrap(), saved_journal);
         cleanup(&base);
     }
     #[test]
@@ -1012,13 +1079,13 @@ mod lifecycle_tests {
         let dir = base.join("sessions").join(uuid::Uuid::new_v4().to_string());
         fs::create_dir_all(&dir).unwrap();
         fs::write(dir.join("session.json"), b"broken").unwrap();
-        assert!(recover(&base).is_empty());
+        assert!(recover(&base, None).is_empty());
         fs::write(
             dir.join("session.json"),
             serde_json::to_vec(&snapshot()).unwrap(),
         )
         .unwrap();
-        assert!(recover(&base).is_empty());
+        assert!(recover(&base, None).is_empty());
         cleanup(&base);
     }
 }
