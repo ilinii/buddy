@@ -20,6 +20,7 @@ mod macos;
 mod models;
 pub mod notes;
 pub mod permissions;
+mod retained_wav;
 mod runtime;
 mod types;
 use types::*;
@@ -292,11 +293,14 @@ pub fn engine_recover(
     app: tauri::AppHandle,
     state: State<'_, EngineState>,
 ) -> Result<Vec<SessionSnapshot>, String> {
+    // Recovery can update retained WAV headers, so it must not race a new
+    // recording or touch the current session while its writers are open.
+    let _guard = state
+        .operation
+        .try_lock()
+        .map_err(|_| "Another engine operation is running")?;
     let current = active(&state).map(|s| s.snapshot.lock().unwrap().session_id.clone());
-    Ok(runtime::recover(&models::root(&app)?)
-        .into_iter()
-        .filter(|s| Some(&s.session_id) != current.as_ref())
-        .collect())
+    Ok(runtime::recover(&models::root(&app)?, current.as_deref()))
 }
 #[tauri::command]
 pub fn engine_delete_meeting(
